@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medi Alarm | Himesh</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #17144b, #5535a8, #bd4caa);
+    min-height: 100vh;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+.container {
+    max-width: 480px;
+    margin: 20px auto;
+    padding: 28px;
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 25px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+    backdrop-filter: blur(12px);
+}
+
+h1 {
+    font-size: 34px;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #e4d9ff;
+    margin-bottom: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 9px 0;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+button {
+    border: none;
+    padding: 13px 20px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.add-btn {
+    width: 100%;
+    color: white;
+    background: linear-gradient(90deg,#ff55a5,#8655ff);
+    margin-top: 12px;
+}
+
+.add-btn:hover {
+    opacity: 0.85;
+}
+
+.medicine {
+    background: rgba(255,255,255,0.18);
+    padding: 15px;
+    margin-top: 12px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+
+.medicine strong {
+    font-size: 17px;
+}
+
+.delete-btn {
+    background: #ff466c;
+    color: white;
+    padding: 9px 12px;
+}
+
+#medicineList {
+    margin-top: 20px;
+}
+
+footer {
+    margin-top: 30px;
+    color: #ffe3ff;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>💊 Medi Alarm</h1>
+    <p class="subtitle">Your Personal Medicine Reminder</p>
+
+    <h3>Add Your Medicine</h3>
+
+    <input type="text" id="medicineName"
+    placeholder="Enter medicine name">
+
+    <input type="time" id="medicineTime">
+
+    <button class="add-btn" onclick="addMedicine()">
+        + Add Medicine
+    </button>
+
+    <h3>⏰ Your Medicine Schedule</h3>
+
+    <div id="medicineList">
+        <p>No medicines added yet.</p>
+    </div>
+
+</div>
+
+<footer>
+    Created and Powered by Himesh ❤️
+</footer>
+
+<script>
+
+let medicines = [];
+
+function addMedicine() {
+
+    let name = document.getElementById("medicineName").value.trim();
+    let time = document.getElementById("medicineTime").value;
+
+    if (name === "" || time === "") {
+        alert("Please enter medicine name and time!");
+        return;
+    }
+
+    let medicine = {
+        id: Date.now(),
+        name: name,
+        time: time,
+        notified: ""
+    };
+
+    medicines.push(medicine);
+
+    document.getElementById("medicineName").value = "";
+    document.getElementById("medicineTime").value = "";
+
+    showMedicines();
+}
+
+function showMedicines() {
+
+    let list = document.getElementById("medicineList");
+    list.innerHTML = "";
+
+    if (medicines.length === 0) {
+        list.innerHTML = "<p>No medicines added yet.</p>";
+        return;
+    }
+
+    medicines.forEach((med) => {
+
+        let div = document.createElement("div");
+        div.className = "medicine";
+
+        let details = document.createElement("div");
+
+        let name = document.createElement("strong");
+        name.textContent = "💊 " + med.name;
+
+        let time = document.createElement("p");
+        time.textContent = "⏰ " + med.time;
+
+        details.appendChild(name);
+        details.appendChild(time);
+
+        let del = document.createElement("button");
+        del.className = "delete-btn";
+        del.textContent = "Delete";
+
+        del.onclick = function() {
+            medicines = medicines.filter(m => m.id !== med.id);
+            showMedicines();
+        };
+
+        div.appendChild(details);
+        div.appendChild(del);
+
+        list.appendChild(div);
+
+    });
+}
+
+// Ask permission for notifications
+if ("Notification" in window &&
+    Notification.permission === "default") {
+    Notification.requestPermission();
+}
+
+// Check medicine times every second
+setInterval(function() {
+
+    let now = new Date();
+
+    let currentTime =
+        String(now.getHours()).padStart(2, "0") + ":" +
+        String(now.getMinutes()).padStart(2, "0");
+
+    let today = now.toDateString();
+
+    medicines.forEach(med => {
+
+        if (med.time === currentTime &&
+            med.notified !== today) {
+
+            med.notified = today;
+
+            if ("Notification" in window &&
+                Notification.permission === "granted") {
+
+                new Notification("💊 Medi Alarm", {
+                    body: "Time to take your medicine: " + med.name
+                });
+
+            } else {
+                alert("Time to take your medicine: " + med.name);
+            }
+
+        }
+
+    });
+
+}, 1000);
+
+</script>
+
+</body>
+</html>
